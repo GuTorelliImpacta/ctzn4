@@ -103,7 +103,7 @@ Menu (3 itens): Grade de hoje (`/#hoje`), Aulas e horários (`/aulas`), Endereç
 **Plano em telas da Home** (lugar, sem fotos → Home compacta, ~5 telas):
 1. hero (1 tela): logo, H1 em duas linhas com o marcador vermelho sob "Tucuruvi", sublinha com o fato duro, linha viva "próxima turma", uma ação. Fundo com a quadrícula da lousa.
 2. visita (1 tela): endereço grande linkado ao mapa, telefone, funcionamento com "aberto agora", mapa incorporado, "Traçar rota".
-3. hoje — assinatura (2,2 telas, palco sticky): fundo marinho; relógio gigante passa de 06 a 22 com o scroll; as turmas do dia ganham o risco do marcador na hora delas; abas de dia.
+3. hoje — assinatura (altura normal, sem palco): fundo marinho; relógio com a hora real de São Paulo; ao aparecer, o marcador risca as turmas que já passaram e destaca a próxima; abas de dia.
 4. modalidades (1 tela): cinco linhas com etiqueta de cor, nome, o que é, quando; link "Ver a grade da semana".
 5. fechamento (0,7 tela): "Primeiro treino" + telefone + ação.
 
@@ -140,11 +140,11 @@ Menu (3 itens): Grade de hoje (`/#hoje`), Aulas e horários (`/aulas`), Endereç
   - Espaço base 4; seção `clamp(4rem, 10vw, 8rem)`; raio 6 px; sombra só no botão em hover.
 - **Clichês evitados:** eyebrow acima do título, cards de ícone, faixa de números, contador animado falso, foto de banco.
 - **Teste da troca:** com outro nome, sobraria a grade e o endereço do CT ZN: não serve a outro box.
-- **Teste da memória:** "o site da lousa com o relógio gigante que passa o dia e risca as turmas".
+- **Teste da memória:** "o site da lousa que mostra a hora e risca as turmas que já passaram".
 
 ## 10. Movimento
 - **Nível 2.** Fatores: nicho (fitness 2–3); marca enérgica; mídia: nenhuma foto → assinatura tipográfica, sem palco de imagem (puxa para 2); público no celular em 4G (puxa para baixo); pedido: site completo, nada de "discreto"; objetivo: site real, não prospecção.
-- **Assinatura:** "O dia no CT" (Home, `#hoje`). Seção de 220 vh com palco sticky marinho. Um relógio gigante (`06h` → `22h`) avança com o scroll por animação CSS ligada ao scroll (`view-timeline` + `@property --hora` inteiro + `counter`). Cada turma do dia ganha o risco do marcador vermelho (scaleX 0→1) quando o relógio passa pela hora dela. É desta marca porque o box vive da grade e do relógio, e o CT abre das 6h30 às 22h.
+- **Assinatura:** "A grade de hoje" (Home, `#hoje`). Revisão de 15/12/2026 a pedido do dono: o palco sticky com relógio no scroll dava sensação de tela travada e sobrepunha o título no iPhone. Agora: seção de altura normal; relógio com a hora real de São Paulo; ao entrar na tela, o marcador vermelho risca uma a uma as turmas que já passaram hoje (como o coach riscando a lousa) e a próxima turma fica destacada. Uma vez, ~1 s no total, só transform. É desta marca porque o box vive da grade e do relógio.
 - **Apoios:** (1) entrada do hero (receita 01) com o risco do marcador desenhado sob "Tucuruvi" (stroke-dashoffset, 700 ms); (2) linhas de modalidade revelando por `view()` (receita 02, só nas 5 linhas); (3) transição entre páginas (receita 14, CSS nativo).
 - **Storyboard:**
 
@@ -152,12 +152,12 @@ Menu (3 itens): Grade de hoje (`/#hoje`), Aulas e horários (`/aulas`), Endereç
 |---|---|---|---|---|---|---|---|---|
 | hero | H1 por linhas, marcador desenha, sublinha e ação sobem | carregar | 1,1 s | `--ease-saida` | 01 | igual | tudo em repouso | visível |
 | visita | nada (hover no link do endereço) | — | — | — | — | — | — | visível |
-| hoje | relógio 06→22, risco nas turmas | scroll (view-timeline) | 120 vh de palco | linear (scrub) | nova (CSS, base 06/07) | 200 vh, relógio menor acima da lista | relógio mostra "06–22", turmas sem risco, seção normal | grade de segunda visível, abas viram lista de links |
+| hoje | risco em sequência nas turmas já passadas | entrada na tela (IntersectionObserver, uma vez) | ~1 s | ease-saida, 90 ms entre riscos | nova (CSS + JS funcional) | igual, relógio no fluxo abaixo do H2 | riscos no estado final, sem cascata | relógio "Funcionamento 6h30–22h", grade de segunda visível, sem risco |
 | modalidades | 5 linhas sobem 24 px com fade | entrar na tela | `view()` entry 0–40% | linear | 02 | igual | visíveis | visíveis |
 | páginas | fade cruzado | navegação | 250 ms | `--ease-estado` | 14 | igual | sem | navegação normal |
 
 - **JS de movimento estimado:** 0 KB (tudo CSS). **JS funcional:** menu, barra do celular, abas e próxima turma, aberto agora, filtro de /aulas: ≈ 4 KB gzip.
-- Navegador sem `animation-timeline`: palco vira seção normal com a grade estática (`@supports`).
+- A seção `#hoje` não depende de `animation-timeline`: funciona igual em Safari, Chrome e Firefox.
 
 ## 11. Interações úteis
 | Interação | Pergunta | Dado (fonte) | Seção | Sem JS |

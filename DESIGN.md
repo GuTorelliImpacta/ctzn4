@@ -22,7 +22,7 @@ Estratégia: **Comprometida**. Branco-frio de base; marinho em ~35% da Home (ass
 ## Tipografia
 - **Display:** Archivo variável (`public/fonts/archivo.woff2`, eixos wght + wdth), peso 500, `font-stretch` 112–125%. Largura dá o contraste, não o peso.
 - **Texto:** Hanken Grotesk variável (`public/fonts/hanken-grotesk.woff2`), 400 e 600. Fallbacks com `size-adjust`.
-- Escala: H1 `clamp(2.5rem, 7vw, 7.25rem)`, entrelinha 0,95, tracking -0,035em; H2 `clamp(1.75rem, 3.4vw, 3rem)`; H3 20–22 px; endereço `clamp(2rem, 4.6vw, 4.25rem)`; relógio `clamp(5.5rem, 21vw, 17rem)` (celular `clamp(4.5rem, 24vw, 8rem)`); corpo 17/16 px, 1,6; rótulos 13–14 px em caixa alta com 0,06em.
+- Escala: H1 `clamp(2.5rem, 7vw, 7.25rem)`, entrelinha 0,95, tracking -0,035em; H2 `clamp(1.75rem, 3.4vw, 3rem)`; H3 20–22 px; endereço `clamp(2rem, 4.6vw, 4.25rem)`; relógio `clamp(3rem, 15vw, 7.5rem)`, sempre no fluxo (nunca `position: absolute`); corpo 17/16 px, 1,6; rótulos 13–14 px em caixa alta com 0,06em.
 - Numerais tabulares (`.numeros`) em horários e telefone.
 
 ## Forma e espaço
@@ -38,11 +38,14 @@ Estratégia: **Comprometida**. Branco-frio de base; marinho em ~35% da Home (ass
 - **Logo:** `src/components/Logo.astro`, redesenho provisório em SVG (trocar pelo vetor do cliente).
 
 ## Movimento (nível 2, JS de movimento 0 KB)
-- **Assinatura "O dia no CT"** (`DiaNoCt.astro`): seção de 230 vh (210 vh no celular) com palco `position: sticky` (nunca pin). `view-timeline` na seção; `@property --hora` (inteiro) anima de 6 a 22 em `contain 4%–92%` e o relógio mostra `counter(hora, decimal-leading-zero)`. Cada turma tem `--p` (fração do dia) e o risco do marcador faz `scaleX(0→1)` em `contain calc(4% + p·88%)` a `calc(6% + p·88%)`, sincronizado com o relógio.
-  - Longhands + `animation-timeline: var(--linha-do-dia)`: o minificador funde `animation-timeline` no atalho `animation` e o Chrome descarta a regra.
+- **Assinatura "A grade de hoje"** (`DiaNoCt.astro`): seção de altura normal, **sem palco preso no scroll** (a versão com palco sticky de 230 vh e relógio no scrub foi descartada: dava a sensação de página travada e o Safari não anima `@property` inteiro, o relógio ficava em "00"). O relógio mostra a hora real de São Paulo ("18h40", rótulo "Agora no Tucuruvi"), no fluxo normal, abaixo do H2. Quando o painel de hoje entra na tela (IntersectionObserver, threshold 0,3, uma vez), o marcador risca em sequência as turmas que já passaram: `scaleX(0→1) rotate(-4deg)`, 380 ms `--ease-saida`, atraso `120 ms + ordem·90 ms`. A próxima turma ganha a barra vermelha e o rótulo "próxima". Trocar de dia: linhas sobem 0,5 rem em cascata (320 ms, 35 ms por linha), só transform.
+  - Leitor de tela: "(já passou)" e "(próxima turma)" em `sr-only`.
+  - Longhands + `animation-timeline: var(...)` onde houver scroll-driven (modalidades): o minificador funde `animation-timeline` no atalho `animation` e o Chrome descarta a regra.
 - **Apoios:** entrada do hero (receita 01: linhas em máscara 700 ms, stagger 80 ms; marcador desenha com `stroke-dashoffset` 700 ms a partir de 450 ms; falha segura em 1,6 s); modalidades (receita 02 adaptada: sobe 24 px e a fita da modalidade desenha, sem mexer na opacidade do texto); transição entre páginas (receita 14, CSS nativo).
-- **Reduced motion / sem suporte:** seção normal, relógio mostra "06–22", turmas sem risco, nada sobe.
+- **Reduced motion:** riscos aparecem já no estado final, sem cascata; nada sobe.
+- **Sem JS:** relógio mostra "Funcionamento 6h30–22h", turmas sem risco.
 - **Sem JS:** abas e filtro somem; grade de segunda e grade da semana completa visíveis.
+- **Responsividade:** `qa/sobreposicao.mjs` checa sobreposição de textos, saída lateral e fim da página sob a barra fixa em 320–1440 px nas 4 páginas.
 - **Medido:** JS total da Home 2,6 KB gzip (funcional); CLS 0 no scroll; nenhuma tarefa longa.
 
 ## Interações

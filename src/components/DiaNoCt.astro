@@ -1,99 +1,84 @@
 ---
 /**
- * Assinatura da Home: "O dia no CT".
- * Seção alta com palco sticky (nunca pin). Um relógio gigante passa de 06 a 22 com o scroll
- * (view-timeline + @property inteiro + counter, 0 KB de JS de movimento) e cada turma do dia
- * ganha o risco do marcador quando o relógio passa pela hora dela.
- * Abas do dia (JS funcional): abrem no dia de hoje em São Paulo e marcam a próxima turma.
- * Sem suporte a animation-timeline, com reduced motion ou sem JS: seção normal, grade estática.
+ * Assinatura da Home: "A grade de hoje".
+ * Seção de altura normal (sem palco preso no scroll). O relógio mostra a hora real de São Paulo.
+ * Ao entrar na tela, uma vez, o marcador vermelho risca em sequência as turmas que já passaram hoje,
+ * como o coach riscando a lousa, e a próxima turma ganha destaque. Trocar de dia faz as linhas
+ * entrarem em cascata curta. Só transform; sem JS: grade estática legível; reduced motion: estado final.
  */
 import { grade, horaCurta, nomeModalidade } from "../content/aulas";
-
-const INICIO = 6 * 60;
-const FIM = 22 * 60;
-const progresso = (hhmm: string) => {
-  const [h, m] = hhmm.split(":").map(Number);
-  return (((h ?? 0) * 60 + (m ?? 0) - INICIO) / (FIM - INICIO)).toFixed(4);
-};
 ---
 
 <section id="hoje" class="dia" aria-labelledby="titulo-hoje">
-  <div class="dia__palco">
-    <div class="conteiner dia__quadro">
-      <div class="dia__cabeca">
-        <h2 id="titulo-hoje">A grade de hoje</h2>
-        <p class="dia__texto">Da primeira turma, às 6h30, à última, às 21h. Escolha o dia para ver as turmas.</p>
+  <div class="conteiner dia__quadro">
+    <div class="dia__cabeca">
+      <h2 id="titulo-hoje">A grade de hoje</h2>
+      <p class="dia__texto">Da primeira turma, às 6h30, à última, às 21h. Escolha o dia para ver as turmas.</p>
 
-        <div class="dia__abas" role="tablist" aria-label="Dia da semana">
-          {
-            grade.map((d, i) => (
-              <button
-                type="button"
-                role="tab"
-                id={`aba-${d.dia}`}
-                aria-controls={`painel-${d.dia}`}
-                aria-selected={i === 0 ? "true" : "false"}
-                tabindex={i === 0 ? 0 : -1}
-                data-dia={d.dia}
-              >
-                <span aria-hidden="true">{d.curto}</span>
-                <span class="sr-only">{d.nome}</span>
-              </button>
-            ))
-          }
-        </div>
-        <p class="dia__aviso" data-aviso aria-live="polite"></p>
-
-        <div class="dia__relogio" aria-hidden="true">
-          <span class="dia__digitos"><span class="dia__fallback">06–22</span></span><span class="dia__h">h</span>
-        </div>
+      <div class="dia__relogio">
+        <span class="dia__rotulo" data-rotulo>Funcionamento</span>
+        <span class="dia__digitos" data-relogio>6h30–22h</span>
       </div>
 
-      <div class="dia__paineis">
+      <div class="dia__abas" role="tablist" aria-label="Dia da semana">
         {
           grade.map((d, i) => (
-            <div
-              class="dia__painel"
-              role="tabpanel"
-              id={`painel-${d.dia}`}
-              aria-labelledby={`aba-${d.dia}`}
-              data-painel={d.dia}
-              hidden={i !== 0}
+            <button
+              type="button"
+              role="tab"
+              id={`aba-${d.dia}`}
+              aria-controls={`painel-${d.dia}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              data-dia={d.dia}
             >
-              <h3 class="dia__nome">{d.nome}</h3>
-              <ol class="dia__lista numeros">
-                {d.aulas.map((a) => (
-                  <li style={`--p:${progresso(a.hora)}`} data-hora={a.hora}>
-                    <span class="dia__hora">
-                      {horaCurta(a.hora)}
-                      <span class="dia__risco" aria-hidden="true" />
-                    </span>
-                    <span class="etiqueta" data-mod={a.modalidade}>
-                      {nomeModalidade(a.modalidade)}
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            </div>
+              <span aria-hidden="true">{d.curto}</span>
+              <span class="sr-only">{d.nome}</span>
+            </button>
           ))
         }
-        <a href="/aulas" class="dia__link">Ver a grade da semana</a>
       </div>
+      <p class="dia__aviso" data-aviso aria-live="polite"></p>
+    </div>
+
+    <div class="dia__paineis">
+      {
+        grade.map((d, i) => (
+          <div
+            class="dia__painel"
+            role="tabpanel"
+            id={`painel-${d.dia}`}
+            aria-labelledby={`aba-${d.dia}`}
+            data-painel={d.dia}
+            hidden={i !== 0}
+          >
+            <h3 class="dia__nome">{d.nome}</h3>
+            <ol class="dia__lista numeros">
+              {d.aulas.map((a, j) => (
+                <li style={`--i:${j}`} data-hora={a.hora}>
+                  <span class="dia__hora">
+                    {horaCurta(a.hora)}
+                    <span class="dia__risco" aria-hidden="true" />
+                  </span>
+                  <span class="etiqueta" data-mod={a.modalidade}>
+                    {nomeModalidade(a.modalidade)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+      <a href="/aulas" class="dia__link">Ver a grade da semana</a>
     </div>
   </div>
 </section>
 
 <style>
-  @property --hora {
-    syntax: "<integer>";
-    inherits: true;
-    initial-value: 6;
-  }
-
   .dia {
     background: var(--color-marinho);
     color: var(--color-sobre-marinho);
-    padding-block: clamp(4rem, 9vw, 7rem);
+    padding-block: clamp(3.5rem, 9vw, 7rem);
   }
   .dia :global(:focus-visible) {
     outline-color: var(--color-sobre-marinho);
@@ -107,6 +92,32 @@ const progresso = (hhmm: string) => {
     margin-top: 0.75rem;
     max-width: 30rem;
     color: var(--color-sobre-marinho-suave);
+  }
+
+  /* relógio: hora real de São Paulo, no fluxo normal (nunca sobreposto) */
+  .dia__relogio {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .dia__rotulo {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-sobre-marinho-suave);
+  }
+  .dia__digitos {
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-weight: 500;
+    font-size: clamp(3rem, 15vw, 7.5rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--color-sobre-marinho);
   }
 
   /* abas */
@@ -147,25 +158,6 @@ const progresso = (hhmm: string) => {
     color: var(--color-sobre-marinho-suave);
   }
 
-  /* relógio */
-  .dia__relogio {
-    display: flex;
-    align-items: baseline;
-    font-family: var(--font-display);
-    font-stretch: 125%;
-    font-weight: 500;
-    font-size: clamp(5.5rem, 21vw, 17rem);
-    line-height: 0.85;
-    letter-spacing: -0.05em;
-    font-variant-numeric: tabular-nums;
-    color: var(--color-sobre-marinho);
-  }
-  .dia__h {
-    font-size: 0.4em;
-    color: var(--color-marcador);
-    letter-spacing: 0;
-  }
-
   /* lista do dia */
   .dia__nome {
     font-size: 0.875rem;
@@ -180,39 +172,42 @@ const progresso = (hhmm: string) => {
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
     column-gap: 1.5rem;
   }
   .dia__lista li {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    min-width: 0;
     padding-block: 0.5rem;
     border-bottom: 1px solid oklch(0.36 0.06 268);
   }
   .dia__hora {
     position: relative;
+    isolation: isolate;
     font-family: var(--font-display);
     font-stretch: 112%;
     font-weight: 500;
     font-size: clamp(1.125rem, 1.6vw, 1.5rem);
+    white-space: nowrap;
   }
+  /* o risco do marcador: escondido até a turma "passar" */
   .dia__risco {
     position: absolute;
-    left: -0.15em;
-    right: -0.15em;
-    bottom: 0.05em;
-    height: 0.3em;
+    left: -0.2em;
+    right: -0.2em;
+    top: calc(50% - 0.06em);
+    height: 0.13em;
     border-radius: 2px;
     background: var(--color-marcador);
-    opacity: 0.85;
     transform-origin: left center;
-    transform: scaleX(0);
-    z-index: -1;
+    transform: scaleX(0) rotate(-4deg);
   }
-  .dia__hora {
-    isolation: isolate;
+  .dia.is-riscando li.is-passada .dia__risco {
+    transform: scaleX(1) rotate(-4deg);
   }
   .dia :global(.etiqueta[data-mod="crossfit"]) {
     background: var(--color-sobre-marinho);
@@ -221,7 +216,7 @@ const progresso = (hhmm: string) => {
   .dia__lista li.is-proxima {
     box-shadow: inset 3px 0 0 var(--color-marcador);
     padding-left: 0.625rem;
-    padding-top: 1rem;
+    padding-top: 1.1rem;
   }
   .dia__lista li.is-proxima .dia__hora::after {
     content: "próxima";
@@ -248,66 +243,41 @@ const progresso = (hhmm: string) => {
     font-weight: 600;
   }
 
+  /* Movimento: só transform, curto, uma vez. Reduced motion: estado final sem transição. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dia__risco {
+      transition: transform 380ms var(--ease-saida) calc(120ms + var(--ordem, 0) * 90ms);
+    }
+    .dia__painel.is-entrando li {
+      animation-name: dia-linha;
+      animation-duration: 320ms;
+      animation-timing-function: var(--ease-saida);
+      animation-fill-mode: both;
+      animation-delay: calc(var(--i, 0) * 35ms);
+    }
+  }
+  @keyframes dia-linha {
+    from {
+      transform: translateY(0.5rem);
+    }
+    to {
+      transform: none;
+    }
+  }
+
   @media (min-width: 1024px) {
     .dia__quadro {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: end;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      align-items: start;
       column-gap: clamp(2rem, 5vw, 5rem);
     }
     .dia__lista {
       column-gap: 2.5rem;
     }
   }
-
-  /* Palco com scroll: só com suporte e sem reduced motion. */
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .dia {
-        height: 230vh;
-        padding-block: 0;
-        view-timeline-name: --dia;
-        view-timeline-axis: block;
-        --linha-do-dia: --dia;
-      }
-      .dia__palco {
-        position: sticky;
-        top: var(--altura-cabecalho);
-        height: calc(100svh - var(--altura-cabecalho));
-        display: grid;
-        align-items: center;
-        overflow: hidden;
-      }
-      .dia__fallback {
-        display: none;
-      }
-      .dia__digitos::before {
-        counter-reset: hora var(--hora);
-        content: counter(hora, decimal-leading-zero);
-      }
-      .dia__relogio {
-        /* longhands + var(): impede o minificador de fundir a timeline no atalho `animation` */
-        animation-name: dia-relogio;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: var(--linha-do-dia);
-        animation-range: contain 4% contain 92%;
-      }
-      .dia__risco {
-        animation-name: dia-risco;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: var(--linha-do-dia);
-        animation-range: contain calc(4% + var(--p) * 88%) contain calc(6% + var(--p) * 88%);
-      }
-    }
-  }
-
   @media (max-width: 1023px) {
     .dia__quadro {
       gap: 1.25rem;
-    }
-    .dia__texto {
-      display: none;
     }
     .dia__abas {
       margin-top: 1.25rem;
@@ -320,45 +290,7 @@ const progresso = (hhmm: string) => {
       padding-inline: 0.25rem;
     }
     .dia__lista li {
-      padding-block: 0.35rem;
-    }
-  }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) and (max-width: 1023px) {
-      .dia {
-        height: 210vh;
-      }
-      .dia__relogio {
-        margin-bottom: 0.75rem;
-        position: absolute;
-        right: var(--lateral);
-        top: 0;
-        font-size: clamp(4.5rem, 24vw, 8rem);
-      }
-      .dia__cabeca {
-        position: relative;
-        min-height: calc(clamp(4.5rem, 24vw, 8rem) + 1rem);
-      }
-      .dia__cabeca h2 {
-        max-width: 8ch;
-      }
-    }
-  }
-
-  @keyframes dia-relogio {
-    from {
-      --hora: 6;
-    }
-    to {
-      --hora: 22;
-    }
-  }
-  @keyframes dia-risco {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
+      padding-block: 0.4rem;
     }
   }
 </style>
@@ -371,21 +303,42 @@ const progresso = (hhmm: string) => {
     const abas = [...raiz.querySelectorAll<HTMLButtonElement>("[role='tab']")];
     const paineis = [...raiz.querySelectorAll<HTMLElement>("[role='tabpanel']")];
     const aviso = raiz.querySelector<HTMLElement>("[data-aviso]");
+    const relogio = raiz.querySelector<HTMLElement>("[data-relogio]");
+    const rotulo = raiz.querySelector<HTMLElement>("[data-rotulo]");
     const { dia: hoje, minutos } = agoraSP();
 
-    const selecionar = (dia: number, focar = false) => {
+    // Relógio: hora real de São Paulo, atualizada a cada 20 s.
+    const pintarRelogio = () => {
+      const { minutos: m } = agoraSP();
+      const hh = String(Math.floor(m / 60)).padStart(2, "0");
+      const mm = String(m % 60).padStart(2, "0");
+      if (relogio) relogio.textContent = `${hh}h${mm}`;
+    };
+    if (rotulo) rotulo.textContent = "Agora no Tucuruvi";
+    pintarRelogio();
+    window.setInterval(pintarRelogio, 20_000);
+
+    const selecionar = (dia: number, focar = false, animar = false) => {
       for (const aba of abas) {
         const ativa = Number(aba.dataset.dia) === dia;
         aba.setAttribute("aria-selected", String(ativa));
         aba.tabIndex = ativa ? 0 : -1;
         if (ativa && focar) aba.focus();
       }
-      for (const p of paineis) p.hidden = Number(p.dataset.painel) !== dia;
+      for (const p of paineis) {
+        const ativo = Number(p.dataset.painel) === dia;
+        p.hidden = !ativo;
+        p.classList.remove("is-entrando");
+        if (ativo && animar) {
+          void p.offsetWidth; // reinicia a cascata
+          p.classList.add("is-entrando");
+        }
+      }
     };
 
     abas.forEach((aba, i) => {
       aba.addEventListener("click", () => {
-        selecionar(Number(aba.dataset.dia));
+        selecionar(Number(aba.dataset.dia), false, true);
         if (aviso) aviso.textContent = "";
       });
       aba.addEventListener("keydown", (e) => {
@@ -397,7 +350,7 @@ const progresso = (hhmm: string) => {
         if (alvo < 0) return;
         e.preventDefault();
         const destino = abas[alvo];
-        if (destino) selecionar(Number(destino.dataset.dia), true);
+        if (destino) selecionar(Number(destino.dataset.dia), true, true);
       });
     });
 
@@ -408,9 +361,19 @@ const progresso = (hhmm: string) => {
     } else {
       selecionar(hoje);
       const painel = paineis.find((p) => Number(p.dataset.painel) === hoje);
-      const proxima = [...(painel?.querySelectorAll<HTMLElement>("li[data-hora]") ?? [])].find(
-        (li) => emMinutos(li.dataset.hora ?? "00:00") > minutos,
-      );
+      const linhas = [...(painel?.querySelectorAll<HTMLElement>("li[data-hora]") ?? [])];
+      let ordem = 0;
+      for (const li of linhas) {
+        if (emMinutos(li.dataset.hora ?? "00:00") <= minutos) {
+          li.classList.add("is-passada");
+          li.style.setProperty("--ordem", String(ordem++));
+          const sr = document.createElement("span");
+          sr.className = "sr-only";
+          sr.textContent = " (já passou)";
+          li.querySelector(".dia__hora")?.append(sr);
+        }
+      }
+      const proxima = linhas.find((li) => !li.classList.contains("is-passada"));
       if (proxima) {
         proxima.classList.add("is-proxima");
         const sr = document.createElement("span");
@@ -419,6 +382,22 @@ const progresso = (hhmm: string) => {
         proxima.querySelector(".dia__hora")?.append(sr);
       }
       if (aviso) aviso.textContent = proxima ? "" : "As turmas de hoje já passaram.";
+
+      // O marcador risca as turmas que já passaram quando a seção aparece (uma vez).
+      if ("IntersectionObserver" in window) {
+        const obs = new IntersectionObserver(
+          (entradas) => {
+            if (entradas.some((e) => e.isIntersecting)) {
+              raiz.classList.add("is-riscando");
+              obs.disconnect();
+            }
+          },
+          { threshold: 0.3 },
+        );
+        obs.observe(painel ?? raiz);
+      } else {
+        raiz.classList.add("is-riscando");
+      }
     }
   }
 </script>

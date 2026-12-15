@@ -5,6 +5,6 @@
 - **Conversão principal:** ligar para o CT, (11) 3567-4884. Redação única: **"Ligar para o CT"**. Se um WhatsApp for confirmado, preencher `site.whatsapp` e a ação vira "Chamar no WhatsApp".
 - **Tom de voz:** coach no quadro. Frases curtas, horário e lugar, verbo no imperativo só nos botões. Sem adjetivo de virtude, sem promessa de corpo ou resultado.
 - **Compromissos de marca:** marinho `#0c1540` e vermelho `#a7281f` do logo; cores de modalidade da legenda do flyer (Ginásticos verde, Cross Kids azul, LPO laranja); logo circular com asas (redesenho provisório em `src/components/Logo.astro`).
-- **Movimento:** nível 2. Assinatura "O dia no CT": relógio gigante que passa de 06h a 22h com o scroll e risca as turmas do dia.
+- **Movimento:** nível 2. Assinatura "A grade de hoje": relógio com a hora real e o marcador riscando as turmas que já passaram.
 - **Nunca:** inventar preço, plano, aula experimental, coach, CREF, depoimento ou nota; foto de banco; antes/depois de corpo; fundo preto com condensada em caixa alta; grade como imagem.
 - **Spec:** `docs/spec/ct-zn.md` (fatos, `[CONFIRMAR]`, copy, storyboard).
