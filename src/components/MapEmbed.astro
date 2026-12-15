@@ -24,7 +24,7 @@ const rota = `https://www.google.com/maps/dir/?api=1&destination=${consulta}`;
     referrerpolicy="no-referrer-when-downgrade"
     allowfullscreen></iframe>
 </div>
-<a href={rota} target="_blank" rel="noopener" class="link-secundario">Traçar rota</a>
+<a href={rota} target="_blank" rel="noopener" class="link-secundario link-rota">Traçar rota</a>
 
 <style>
   .mapa {
@@ -33,6 +33,11 @@ const rota = `https://www.google.com/maps/dir/?api=1&destination=${consulta}`;
     background: var(--color-superficie);
     border-radius: 0.5rem;
     overflow: hidden;
+  }
+  .link-rota {
+    font-weight: 600;
+    text-decoration-color: var(--color-marcador);
+    text-decoration-thickness: 2px;
   }
   .mapa iframe {
     width: 100%;

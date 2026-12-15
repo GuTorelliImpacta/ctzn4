@@ -30,10 +30,10 @@ const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
     </div>
     <div>
       <h2 class="rodape__titulo">Funcionamento</h2>
-      <p class="numeros">Seg a qui 6h30–22h<br />Sex 6h30–21h<br />Sáb 8h–12h</p>
+      <p class="numeros rodape__horas">Seg a qui 6h30–22h<br />Sex 6h30–21h<br />Sáb 8h–12h</p>
     </div>
   </div>
-  <div class="rodape__legal conteiner">
+  <div class="rodape__legal">
     <p>© {ano} {site.nome}</p>
     <a href="/privacidade">Privacidade</a>
   </div>
@@ -89,6 +89,9 @@ const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   .rodape :global(:focus-visible) {
     outline-color: var(--color-sobre-marinho);
   }
+  .rodape__horas {
+    padding-top: 0.65rem;
+  }
   .rodape__legal {
     display: flex;
     flex-wrap: wrap;
@@ -96,6 +99,8 @@ const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
     align-items: center;
     gap: 0.5rem 2rem;
     margin-top: 3rem;
+    margin-inline: max(var(--lateral), calc((100% - 80rem) / 2 + var(--lateral)));
+    padding-inline: 0;
     padding-top: 1.25rem;
     border-top: 1px solid oklch(0.4 0.06 268);
     font-size: 0.875rem;

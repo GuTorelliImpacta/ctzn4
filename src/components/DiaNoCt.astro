@@ -221,6 +221,7 @@ const progresso = (hhmm: string) => {
   .dia__lista li.is-proxima {
     box-shadow: inset 3px 0 0 var(--color-marcador);
     padding-left: 0.625rem;
+    padding-top: 1rem;
   }
   .dia__lista li.is-proxima .dia__hora::after {
     content: "próxima";
@@ -228,12 +229,12 @@ const progresso = (hhmm: string) => {
     left: 0;
     bottom: 100%;
     font-family: var(--font-texto);
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: var(--color-marcador);
+    color: oklch(0.78 0.13 29);
     white-space: nowrap;
   }
   .dia__link {
@@ -309,7 +310,7 @@ const progresso = (hhmm: string) => {
       display: none;
     }
     .dia__abas {
-      margin-top: 1rem;
+      margin-top: 1.25rem;
       flex-wrap: nowrap;
       gap: 0.25rem;
     }
@@ -328,6 +329,7 @@ const progresso = (hhmm: string) => {
         height: 210vh;
       }
       .dia__relogio {
+        margin-bottom: 0.75rem;
         position: absolute;
         right: var(--lateral);
         top: 0;
@@ -409,7 +411,13 @@ const progresso = (hhmm: string) => {
       const proxima = [...(painel?.querySelectorAll<HTMLElement>("li[data-hora]") ?? [])].find(
         (li) => emMinutos(li.dataset.hora ?? "00:00") > minutos,
       );
-      proxima?.classList.add("is-proxima");
+      if (proxima) {
+        proxima.classList.add("is-proxima");
+        const sr = document.createElement("span");
+        sr.className = "sr-only";
+        sr.textContent = " (próxima turma)";
+        proxima.querySelector(".dia__hora")?.append(sr);
+      }
       if (aviso) aviso.textContent = proxima ? "" : "As turmas de hoje já passaram.";
     }
   }

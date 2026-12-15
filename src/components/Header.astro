@@ -95,6 +95,14 @@ const atual = Astro.url.pathname;
   .botao--compacto {
     min-height: 2.75rem;
     padding-block: 0.5rem;
+    transition:
+      opacity 200ms var(--ease-estado),
+      background-color 150ms var(--ease-estado),
+      transform 150ms var(--ease-estado);
+  }
+  .botao--compacto.recolhido {
+    opacity: 0;
+    pointer-events: none;
   }
   .cabecalho__nav {
     display: none;
@@ -190,6 +198,24 @@ const atual = Astro.url.pathname;
 </style>
 
 <script>
+  // Desktop: o botão do menu recolhe enquanto outra ação principal está na tela (uma por tela).
+  const ctaMenu = document.querySelector<HTMLElement>(".cabecalho__nav [data-cta='primary']");
+  const ctasConteudo = document.querySelectorAll("main [data-cta='primary']");
+  if (ctaMenu && ctasConteudo.length) {
+    const naTela = new Set<Element>();
+    const io = new IntersectionObserver((entradas) => {
+      for (const e of entradas) {
+        if (e.isIntersecting) naTela.add(e.target);
+        else naTela.delete(e.target);
+      }
+      const recolher = naTela.size > 0;
+      ctaMenu.classList.toggle("recolhido", recolher);
+      if (recolher) ctaMenu.setAttribute("tabindex", "-1");
+      else ctaMenu.removeAttribute("tabindex");
+    });
+    ctasConteudo.forEach((el) => io.observe(el));
+  }
+
   const botao = document.querySelector<HTMLButtonElement>(".cabecalho__abrir");
   const menu = document.getElementById("menu-celular");
   if (botao && menu) {

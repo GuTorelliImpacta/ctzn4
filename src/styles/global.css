@@ -149,6 +149,9 @@
   .numeros {
     font-variant-numeric: tabular-nums;
   }
+  a[href^="tel:"] {
+    white-space: nowrap;
+  }
 }
 
 /* Transição entre páginas como melhoria progressiva (receita 14). */
