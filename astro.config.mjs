@@ -6,7 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // Endereço final do site. Troque pelo domínio do cliente (sem barra no fim).
 // [CONFIRMAR] domínio do CT ZN (provisório).
-const SITE = "https://www.ctzn.com.br";
+const SITE = process.env.SITE_URL ?? "https://ct-zn-tucuruvi.vercel.app";
 
 export default defineConfig({
   site: SITE,
