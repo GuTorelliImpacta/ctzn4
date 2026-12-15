@@ -218,16 +218,20 @@ const progresso = (hhmm: string) => {
     background: var(--color-sobre-marinho);
     color: var(--color-marinho);
   }
+  .dia__lista li.is-proxima {
+    box-shadow: inset 3px 0 0 var(--color-marcador);
+    padding-left: 0.625rem;
+  }
   .dia__lista li.is-proxima .dia__hora::after {
     content: "próxima";
     position: absolute;
-    left: 100%;
-    top: -0.2em;
-    margin-left: 0.4rem;
+    left: 0;
+    bottom: 100%;
     font-family: var(--font-texto);
-    font-size: 0.6875rem;
+    font-size: 0.625rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    line-height: 1;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--color-marcador);
     white-space: nowrap;

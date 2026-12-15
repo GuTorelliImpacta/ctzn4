@@ -67,7 +67,7 @@
   --ease-estado: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --text-display: clamp(2.5rem, 6.2vw, 6rem);
+  --text-display: clamp(2.5rem, 7vw, 7.25rem);
   --text-display--line-height: 0.95;
   --text-display--letter-spacing: -0.035em;
 }

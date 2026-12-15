@@ -1,6 +1,12 @@
-# Starter da genius (Astro + TypeScript + Tailwind v4 + GSAP)
+# Site do Centro de Treinamento ZN
 
-Base de todo site institucional da genius. Saída estática: o `dist/` roda em qualquer hospedagem.
+Site institucional do CT ZN (CrossFit e HYROX, Av. Nova Cantareira, 4066, Tucuruvi, São Paulo).
+Astro 7 + TypeScript + Tailwind v4, saída estática: o `dist/` roda em qualquer hospedagem.
+
+- Spec, fatos e pendências `[CONFIRMAR]`: `docs/spec/ct-zn.md`
+- Contexto de produto: `PRODUCT.md` · Sistema visual e de movimento: `DESIGN.md`
+- **Mudou a grade?** Edite só `src/content/aulas.ts`. **Mudou telefone, horário ou ganhou WhatsApp?** `src/content/site.ts` (preencher `whatsapp` troca a ação principal para o WhatsApp).
+- **Domínio:** troque `SITE` em `astro.config.mjs` (hoje `https://www.ctzn.com.br`, provisório).
 
 ## Comandos
 
