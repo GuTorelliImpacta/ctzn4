@@ -1,0 +1,272 @@
+@import "tailwindcss";
+
+/*
+  Tokens por papel. Os valores abaixo são neutros de partida:
+  a genius troca tudo pelo DESIGN.md do cliente (cores do logo, fontes escolhidas).
+  Nunca use a cor crua no componente; use o papel (bg-fundo, text-tinta, bg-acao...).
+*/
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/archivo.woff2") format("woff2-variations"), url("/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url("/fonts/hanken-grotesk.woff2") format("woff2-variations"), url("/fonts/hanken-grotesk.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Fallbacks com métrica próxima para reduzir o salto na troca de fonte. */
+@font-face {
+  font-family: "Archivo fallback";
+  src: local("Arial");
+  size-adjust: 112%;
+  ascent-override: 84%;
+  descent-override: 22%;
+}
+@font-face {
+  font-family: "Hanken fallback";
+  src: local("Arial");
+  size-adjust: 96%;
+  ascent-override: 98%;
+  descent-override: 26%;
+}
+
+/*
+  Tokens por papel (DESIGN.md). Mundo: a lousa do box.
+  Nunca use a cor crua no componente; use o papel.
+*/
+@theme {
+  --color-fundo: oklch(0.975 0.004 255);
+  --color-superficie: oklch(0.945 0.008 258);
+  --color-quadricula: oklch(0.925 0.012 260);
+  --color-tinta: oklch(0.22 0.083 269);
+  --color-tinta-suave: oklch(0.42 0.04 268);
+  --color-borda: oklch(0.86 0.015 265);
+  --color-acao: oklch(0.48 0.16 29);
+  --color-acao-tinta: oklch(0.99 0 0);
+  --color-foco: oklch(0.5 0.2 265);
+  --color-marinho: oklch(0.22 0.083 269);
+  --color-marinho-claro: oklch(0.29 0.075 269);
+  --color-sobre-marinho: oklch(0.97 0.01 265);
+  --color-sobre-marinho-suave: oklch(0.8 0.04 265);
+  --color-marcador: oklch(0.6 0.2 29);
+
+  --color-mod-crossfit: oklch(0.22 0.083 269);
+  --color-mod-hyrox: oklch(0.48 0.16 29);
+  --color-mod-ginasticos: oklch(0.5 0.13 140);
+  --color-mod-kids: oklch(0.48 0.22 265);
+  --color-mod-lpo: oklch(0.55 0.15 52);
+
+  --font-display: "Archivo", "Archivo fallback", system-ui, sans-serif;
+  --font-texto: "Hanken Grotesk", "Hanken fallback", system-ui, sans-serif;
+
+  --ease-saida: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-estado: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-gaveta: cubic-bezier(0.32, 0.72, 0, 1);
+
+  --text-display: clamp(2.5rem, 6.2vw, 6rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+}
+
+@layer base {
+  :root {
+    /* altura do cabeçalho sticky: receitas com palco sticky e âncoras descontam esse valor */
+    --altura-cabecalho: 4.5rem;
+    --raio: 6px;
+    --lateral: clamp(1.25rem, 4vw, 3rem);
+  }
+  html {
+    scroll-padding-top: var(--altura-cabecalho);
+    background: var(--color-fundo);
+    color: var(--color-tinta);
+    font-family: var(--font-texto);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+    scrollbar-color: var(--color-tinta-suave) var(--color-fundo);
+  }
+
+  body {
+    min-height: 100dvh;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  @media (max-width: 767px) {
+    body {
+      font-size: 1rem;
+    }
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-stretch: 118%;
+    text-wrap: balance;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  h2 {
+    font-size: clamp(1.75rem, 3.4vw, 3rem);
+  }
+  h3 {
+    font-size: clamp(1.25rem, 1.6vw, 1.375rem);
+    letter-spacing: -0.015em;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-acao);
+    color: var(--color-acao-tinta);
+  }
+
+  input, textarea, select {
+    caret-color: var(--color-acao);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-foco);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  img, video, svg, canvas {
+    display: block;
+    max-width: 100%;
+  }
+
+  .numeros {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Transição entre páginas como melhoria progressiva (receita 14). */
+@view-transition {
+  navigation: auto;
+}
+
+/* Pular para o conteúdo */
+.pular-para-conteudo {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--color-tinta);
+  color: var(--color-fundo);
+}
+.pular-para-conteudo:focus {
+  top: 1rem;
+}
+
+/* Movimento reduzido: menos e mais suave, nunca conteúdo escondido. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Um sistema: um par de botões, um estilo de link. A genius ajusta ao mundo do cliente. */
+@layer components {
+  .botao {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    letter-spacing: -0.005em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.375rem;
+    border-radius: var(--raio);
+    background: var(--color-acao);
+    color: var(--color-acao-tinta);
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 150ms var(--ease-estado), transform 150ms var(--ease-estado);
+  }
+  .botao--secundario {
+    background: transparent;
+    color: var(--color-tinta);
+    box-shadow: inset 0 0 0 1px var(--color-borda);
+  }
+  .botao--largo {
+    width: 100%;
+  }
+  .link-secundario {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem; /* alvo de toque de 44 px */
+    margin-top: 0.25rem;
+    color: inherit;
+    text-underline-offset: 0.2em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .botao:hover {
+      background: color-mix(in oklch, var(--color-acao), black 14%);
+      transform: translateY(-1px);
+    }
+    .botao--secundario:hover {
+      background: var(--color-superficie);
+    }
+  }
+  .botao:active {
+    transform: scale(0.985);
+    transition-duration: 90ms;
+  }
+}
+
+/* Etiqueta de modalidade: fita colorida com o nome (a cor nunca é a única informação). */
+@layer components {
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    color: oklch(0.99 0 0);
+    background: var(--cor-mod, var(--color-mod-crossfit));
+    white-space: nowrap;
+  }
+  [data-mod="crossfit"] { --cor-mod: var(--color-mod-crossfit); }
+  [data-mod="hyrox"] { --cor-mod: var(--color-mod-hyrox); }
+  [data-mod="ginasticos"] { --cor-mod: var(--color-mod-ginasticos); }
+  [data-mod="kids"] { --cor-mod: var(--color-mod-kids); }
+  [data-mod="lpo"] { --cor-mod: var(--color-mod-lpo); }
+
+  .conteiner {
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: var(--lateral);
+  }
+  .secao {
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+  .lede {
+    max-width: 40rem;
+    color: var(--color-tinta-suave);
+    font-size: 1.125rem;
+  }
+}

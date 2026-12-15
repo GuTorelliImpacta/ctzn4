@@ -1,0 +1,32 @@
+---
+/**
+ * Metadados por página: title ≤ 60 caracteres, description ≤ 155, canonical, Open Graph,
+ * Twitter e JSON-LD. Title e description falam do que a empresa entrega, nunca de selos.
+ */
+interface Props {
+  title: string;
+  description: string;
+  imagem?: string; // 1200×630, caminho em /public
+  jsonLd?: object[]; // saída de lib/schema.ts (tipada com schema-dts)
+  noindex?: boolean;
+}
+
+const { title, description, imagem = "/og.png", jsonLd = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImagem = new URL(imagem, Astro.site);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="pt_BR" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImagem} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+{jsonLd.map((dado) => <script type="application/ld+json" set:html={JSON.stringify(dado)} />)}

@@ -1,0 +1,51 @@
+---
+/**
+ * Layout base de toda página.
+ * `papel` define o orçamento de CTAs (conversao | informacao | acao | legal) e se a barra
+ * fixa do celular existe. Fontes do cliente: importe { Font } de "astro:assets" e renderize
+ * <Font cssVariable="--font-display" preload /> no <head> depois de configurar astro.config.
+ */
+import "../styles/global.css";
+import Seo from "../components/Seo.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import MobileActionBar from "../components/MobileActionBar.astro";
+import { menu as menuPadrao } from "../content/site";
+
+type Papel = "conversao" | "informacao" | "acao" | "legal";
+
+interface Props {
+  title: string;
+  description: string;
+  papel: Papel;
+  imagemOg?: string;
+  jsonLd?: object[]; // saída de lib/schema.ts (tipada com schema-dts)
+  menu?: { rotulo: string; href: string }[];
+  noindex?: boolean;
+}
+
+const { title, description, papel, imagemOg, jsonLd, menu = menuPadrao, noindex } = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f6f9" />
+    <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <Seo title={title} description={description} imagem={imagemOg} jsonLd={jsonLd} noindex={noindex} />
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </head>
+  <body>
+    <a class="pular-para-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <Header itens={menu} />
+    <main id="conteudo" data-page-role={papel}>
+      <slot />
+    </main>
+    <Footer />
+    {papel === "conversao" && <MobileActionBar />}
+  </body>
+</html>

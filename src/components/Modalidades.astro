@@ -1,0 +1,117 @@
+---
+/** Modalidades em linhas (nunca cards de ícone). Revelação CSS por view() nas 5 linhas (receita 02). */
+import { modalidades } from "../content/aulas";
+
+interface Props {
+  titulo?: string;
+  revelar?: boolean;
+  link?: boolean;
+  nivelTitulo?: "h2" | "h3";
+}
+const { titulo = "Cinco turmas na grade", revelar = true, link = true } = Astro.props;
+---
+
+<section id="modalidades" class="mods secao" aria-labelledby="titulo-mods">
+  <div class="conteiner">
+    <h2 id="titulo-mods">{titulo}</h2>
+    <ul class="mods__lista">
+      {
+        modalidades.map((m) => (
+          <li class:list={["mods__item", { "mods__item--revelar": revelar }]} data-mod={m.id}>
+            <h3 class="mods__nome">
+              <span class="mods__fita" aria-hidden="true" />
+              {m.nome}
+            </h3>
+            <p class="mods__texto">{m.descricao}</p>
+          </li>
+        ))
+      }
+    </ul>
+    {link && <a href="/aulas" class="link-secundario mods__link">Ver a grade da semana</a>}
+  </div>
+</section>
+
+<style>
+  .mods__lista {
+    list-style: none;
+    margin: 2.5rem 0 0;
+    padding: 0;
+    border-top: 2px solid var(--color-tinta);
+  }
+  .mods__item {
+    display: grid;
+    gap: 0.5rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--color-borda);
+  }
+  .mods__nome {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    font-size: clamp(1.625rem, 3vw, 2.5rem);
+    font-stretch: 120%;
+    letter-spacing: -0.03em;
+  }
+  .mods__fita {
+    width: 0.9em;
+    height: 0.36em;
+    border-radius: 2px;
+    background: var(--cor-mod);
+    flex: none;
+  }
+  .mods__texto {
+    max-width: 38rem;
+    color: var(--color-tinta-suave);
+  }
+  .mods__link {
+    margin-top: 1.5rem;
+    font-weight: 600;
+    text-decoration-color: var(--color-marcador);
+    text-decoration-thickness: 2px;
+  }
+  @media (min-width: 768px) {
+    .mods__item {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: baseline;
+      gap: 2rem;
+    }
+  }
+
+  /* Apoio: a linha sobe 24 px e a fita da modalidade se desenha (sem mexer na opacidade do texto). */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .mods__item--revelar,
+      .mods__item--revelar .mods__fita {
+        --linha-revelar: view();
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: var(--linha-revelar);
+        animation-range: entry 5% cover 30%;
+      }
+      .mods__item--revelar {
+        animation-name: mods-subir;
+      }
+      .mods__item--revelar .mods__fita {
+        --linha-revelar: view();
+        animation-name: mods-fita;
+        transform-origin: left center;
+      }
+    }
+  }
+  @keyframes mods-subir {
+    from {
+      transform: translateY(1.5rem);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes mods-fita {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+</style>

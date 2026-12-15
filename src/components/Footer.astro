@@ -1,0 +1,108 @@
+---
+/** Rodapé marinho: endereço, contato, funcionamento e a linha legal. */
+import { site } from "../content/site";
+import { linkWhatsapp } from "../lib/whatsapp";
+import Logo from "./Logo.astro";
+
+const ano = new Date().getFullYear();
+const wa = linkWhatsapp(site.whatsapp, site.mensagemWhatsapp);
+const { rua, bairro, cidade, uf, cep } = site.endereco;
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.nome}, ${rua}, ${bairro}, ${cidade} - ${uf}`)}`;
+---
+
+<footer class="rodape">
+  <div class="rodape__grade conteiner">
+    <div class="rodape__marca">
+      <Logo tamanho={72} decorativo />
+      <p class="rodape__nome">{site.nome}</p>
+    </div>
+    <div>
+      <h2 class="rodape__titulo">Endereço</h2>
+      <p><a href={mapa} target="_blank" rel="noopener">{rua}<br />{bairro}, {cidade} - {uf}<br />{cep}</a></p>
+    </div>
+    <div>
+      <h2 class="rodape__titulo">Contato</h2>
+      <ul>
+        {site.telefone && <li><a href={`tel:${site.telefoneLink}`} class="numeros">{site.telefone}</a></li>}
+        {wa && <li><a href={wa}>WhatsApp</a></li>}
+        {site.instagram && <li><a href={`https://www.instagram.com/${site.instagram}/`} rel="noopener" target="_blank">Instagram @{site.instagram}</a></li>}
+      </ul>
+    </div>
+    <div>
+      <h2 class="rodape__titulo">Funcionamento</h2>
+      <p class="numeros">Seg a qui 6h30–22h<br />Sex 6h30–21h<br />Sáb 8h–12h</p>
+    </div>
+  </div>
+  <div class="rodape__legal conteiner">
+    <p>© {ano} {site.nome}</p>
+    <a href="/privacidade">Privacidade</a>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    background: var(--color-marinho);
+    color: var(--color-sobre-marinho-suave);
+    padding-block: clamp(3.5rem, 7vw, 5rem) 2rem;
+  }
+  .rodape__grade {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .rodape__marca {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .rodape__nome {
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.1;
+    color: var(--color-sobre-marinho);
+    max-width: 12ch;
+  }
+  .rodape__titulo {
+    font-size: 0.875rem;
+    font-stretch: 112%;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-sobre-marinho);
+    margin-bottom: 0.75rem;
+  }
+  .rodape ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+  }
+  .rodape a {
+    display: inline-block;
+    min-height: 2.75rem;
+    padding-block: 0.65rem;
+    color: inherit;
+  }
+  .rodape a:hover {
+    color: var(--color-sobre-marinho);
+  }
+  .rodape :global(:focus-visible) {
+    outline-color: var(--color-sobre-marinho);
+  }
+  .rodape__legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 2rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid oklch(0.4 0.06 268);
+    font-size: 0.875rem;
+  }
+  @media (min-width: 768px) {
+    .rodape__grade {
+      grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    }
+  }
+</style>

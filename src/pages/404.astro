@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import { site } from "../content/site";
+---
+
+<Base title={`Página não encontrada | ${site.nome}`} description="Esta página não existe." papel="informacao" noindex>
+  <section class="nao-encontrada">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter mudado. A grade e o endereço do CT estão na página inicial.</p>
+    <a href="/" class="botao">Ir para a página inicial</a>
+  </section>
+</Base>
+
+<style>
+  .nao-encontrada {
+    min-height: 60dvh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1rem;
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 4rem clamp(1.25rem, 4vw, 3rem);
+  }
+  .nao-encontrada h1 {
+    font-size: 2.5rem;
+  }
+</style>

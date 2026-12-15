@@ -1,0 +1,342 @@
+---
+/**
+ * Aulas e horários (conversão): grade da semana filtrável, a prova de HYROX e as modalidades.
+ * Copy: docs/spec/ct-zn.md §12.
+ */
+import Base from "../layouts/Base.astro";
+import Modalidades from "../components/Modalidades.astro";
+import { site } from "../content/site";
+import { grade, modalidades, horaCurta, nomeModalidade, estacoesHyrox } from "../content/aulas";
+import { schemaNegocio, schemaTrilha } from "../lib/schema";
+
+const total = grade.reduce((n, d) => n + d.aulas.length, 0);
+---
+
+<Base
+  title="Aulas e horários | Centro de Treinamento ZN"
+  description="Grade da semana de CrossFit, HYROX, Ginásticos, Cross Kids e LPO no Centro de Treinamento ZN, Tucuruvi, São Paulo."
+  papel="conversao"
+  jsonLd={[
+    schemaNegocio(Astro.site),
+    schemaTrilha(Astro.site, [
+      { nome: "Início", caminho: "/" },
+      { nome: "Aulas e horários", caminho: "/aulas" },
+    ]),
+  ]}
+>
+  <section class="topo" aria-labelledby="titulo-aulas">
+    <div class="conteiner">
+      <h1 id="titulo-aulas">Aulas e horários</h1>
+      <p class="lede">Grade de segunda a sábado, na {site.endereco.rua}. Domingo o CT fecha.</p>
+    </div>
+  </section>
+
+  <section class="semana secao" aria-labelledby="titulo-semana" data-semana data-total={total}>
+    <div class="conteiner">
+      <h2 id="titulo-semana">Grade da semana</h2>
+
+      <div class="semana__filtro" role="group" aria-label="Filtrar por modalidade">
+        <button type="button" aria-pressed="true" data-filtro="todas">Todas</button>
+        {
+          modalidades.map((m) => (
+            <button type="button" aria-pressed="false" data-filtro={m.id} data-mod={m.id}>
+              <span class="semana__fita" aria-hidden="true" />
+              {m.nome}
+            </button>
+          ))
+        }
+      </div>
+      <p class="semana__retorno" aria-live="polite" data-retorno></p>
+
+      <div class="semana__dias numeros">
+        {
+          grade.map((d) => (
+            <div class="semana__dia">
+              <h3>{d.nome}</h3>
+              <ul>
+                {d.aulas.map((a) => (
+                  <li data-aula={a.modalidade}>
+                    <span class="semana__hora">{horaCurta(a.hora)}</span>
+                    <span class="etiqueta" data-mod={a.modalidade}>
+                      {nomeModalidade(a.modalidade)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p class="semana__vazio" hidden>
+                Sem turma neste dia.
+              </p>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="semana__acao">
+        <p>Ligue para confirmar a vaga na turma antes de ir.</p>
+        <a href={site.acaoPrincipal.href} class="botao" data-cta="primary">{site.acaoPrincipal.rotulo}</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="hyrox secao" aria-labelledby="titulo-hyrox">
+    <div class="conteiner hyrox__grade">
+      <div>
+        <h2 id="titulo-hyrox">HYROX: a prova</h2>
+        <p class="lede">
+          A prova alterna 1 km de corrida com uma estação, oito vezes: 8 km de corrida no total. As turmas de HYROX
+          do CT preparam para esse formato.
+        </p>
+      </div>
+      <ol class="hyrox__estacoes numeros">
+        {
+          estacoesHyrox.map((e) => (
+            <li>
+              <span class="hyrox__corrida">1 km de corrida</span>
+              <span class="hyrox__nome">{e.nome}</span>
+              <span class="hyrox__medida">{e.medida}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <Modalidades titulo="Modalidades" revelar={false} link={false} />
+
+  <div class="conteiner fim">
+    <a href="/#visita" class="link-secundario">Ver endereço e mapa</a>
+  </div>
+</Base>
+
+<style>
+  .topo {
+    padding-block: clamp(3rem, 8vw, 6rem) 0;
+  }
+  .topo h1 {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-stretch: 122%;
+  }
+  .topo .lede {
+    margin-top: 1.25rem;
+  }
+
+  .semana__filtro {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .semana__filtro button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--color-borda);
+    border-radius: var(--raio);
+    background: var(--color-fundo);
+    color: var(--color-tinta);
+    font: 600 0.9375rem/1 var(--font-texto);
+    cursor: pointer;
+    transition: background-color 150ms var(--ease-estado), border-color 150ms var(--ease-estado);
+  }
+  .semana__filtro button:hover {
+    border-color: var(--color-tinta-suave);
+  }
+  .semana__filtro button[aria-pressed="true"] {
+    background: var(--color-tinta);
+    border-color: var(--color-tinta);
+    color: var(--color-fundo);
+  }
+  .semana__fita {
+    width: 0.875rem;
+    height: 0.375rem;
+    border-radius: 2px;
+    background: var(--cor-mod);
+  }
+  .semana__filtro button[aria-pressed="true"][data-mod="crossfit"] .semana__fita {
+    background: var(--color-fundo);
+  }
+  :global(html:not(.js)) .semana__filtro {
+    display: none;
+  }
+  .semana__retorno {
+    min-height: 1.6em;
+    margin-top: 0.75rem;
+    color: var(--color-tinta-suave);
+  }
+
+  .semana__dias {
+    margin-top: 1.25rem;
+    display: grid;
+    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
+    border-top: 2px solid var(--color-tinta);
+  }
+  .semana__dia {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--color-borda);
+  }
+  .semana__dia h3 {
+    font-size: 1.125rem;
+    font-stretch: 118%;
+    margin-bottom: 0.75rem;
+  }
+  .semana__dia ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem 1.25rem;
+  }
+  .semana__dia li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.35rem;
+    border-bottom: 1px dashed var(--color-borda);
+  }
+  .semana__dia li[hidden] {
+    display: none;
+  }
+  .semana__hora {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 500;
+    font-size: 1.125rem;
+  }
+  .semana__vazio {
+    color: var(--color-tinta-suave);
+  }
+  .semana__acao {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+  .semana__acao p {
+    color: var(--color-tinta-suave);
+  }
+
+  @media (min-width: 1024px) {
+    .semana__dias {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 0 1.25rem;
+    }
+    .semana__dia {
+      border-bottom: 0;
+    }
+    .semana__dia ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .semana__dia li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.25rem;
+      padding-block: 0.5rem;
+    }
+  }
+
+  .hyrox {
+    background: var(--color-marinho);
+    color: var(--color-sobre-marinho);
+  }
+  .hyrox .lede {
+    margin-top: 1.25rem;
+    color: var(--color-sobre-marinho-suave);
+  }
+  .hyrox__grade {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .hyrox__estacoes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    counter-reset: estacao;
+    border-top: 2px solid var(--color-sobre-marinho);
+  }
+  .hyrox__estacoes li {
+    counter-increment: estacao;
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+    grid-template-areas: "n corrida corrida" "n nome medida";
+    align-items: baseline;
+    gap: 0.125rem 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid oklch(0.36 0.06 268);
+  }
+  .hyrox__estacoes li::before {
+    content: counter(estacao);
+    grid-area: n;
+    align-self: center;
+    font-family: var(--font-display);
+    font-stretch: 125%;
+    font-size: 1.5rem;
+    color: var(--color-marcador);
+  }
+  .hyrox__corrida {
+    grid-area: corrida;
+    font-size: 0.8125rem;
+    color: var(--color-sobre-marinho-suave);
+  }
+  .hyrox__nome {
+    grid-area: nome;
+    font-family: var(--font-display);
+    font-stretch: 115%;
+    font-weight: 500;
+    font-size: 1.25rem;
+  }
+  .hyrox__medida {
+    grid-area: medida;
+    font-weight: 600;
+    color: var(--color-sobre-marinho-suave);
+  }
+  @media (min-width: 1024px) {
+    .hyrox__grade {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+      align-items: start;
+    }
+  }
+
+  .fim {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+  .fim .link-secundario {
+    font-weight: 600;
+    text-decoration-color: var(--color-marcador);
+    text-decoration-thickness: 2px;
+  }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>("[data-semana]");
+  if (raiz) {
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>("[data-filtro]")];
+    const aulas = [...raiz.querySelectorAll<HTMLElement>("[data-aula]")];
+    const retorno = raiz.querySelector<HTMLElement>("[data-retorno]");
+    const filtrar = (filtro: string, botao: HTMLButtonElement) => {
+      let n = 0;
+      for (const li of aulas) {
+        const mostrar = filtro === "todas" || li.dataset.aula === filtro;
+        li.hidden = !mostrar;
+        if (mostrar) n++;
+      }
+      for (const dia of raiz.querySelectorAll<HTMLElement>(".semana__dia")) {
+        const vazio = dia.querySelector<HTMLElement>(".semana__vazio");
+        if (vazio) vazio.hidden = dia.querySelector("li:not([hidden])") !== null;
+      }
+      for (const b of botoes) b.setAttribute("aria-pressed", String(b === botao));
+      if (retorno) {
+        const nome = filtro === "todas" ? "todas" : (botao.textContent ?? "").trim();
+        retorno.textContent = `Mostrando ${nome}: ${n} ${n === 1 ? "turma" : "turmas"} na semana.`;
+      }
+    };
+    for (const b of botoes) b.addEventListener("click", () => filtrar(b.dataset.filtro ?? "todas", b));
+  }
+</script>

@@ -1,0 +1,218 @@
+---
+/**
+ * Menu com no máximo 5 itens que o cliente procura (oferta, sobre, onde estamos...).
+ * No desktop, a ação principal fica no menu. No celular, ela vai para dentro do menu
+ * e a barra fixa (MobileActionBar) assume nas páginas de conversão.
+ */
+import { site } from "../content/site";
+import Logo from "./Logo.astro";
+
+interface Props {
+  itens?: { rotulo: string; href: string }[];
+}
+
+const { itens = [] } = Astro.props;
+const atual = Astro.url.pathname;
+---
+
+<header class="cabecalho">
+  <div class="cabecalho__barra">
+    <a href="/" class="cabecalho__marca">
+      <Logo tamanho={44} decorativo />
+      <span class="cabecalho__nome">Centro de<br />Treinamento ZN</span>
+    </a>
+
+    <nav aria-label="Principal" class="cabecalho__nav">
+      <ul>
+        {
+          itens.map((item) => (
+            <li>
+              <a href={item.href} aria-current={atual === item.href ? "page" : undefined}>
+                {item.rotulo}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <a href={site.acaoPrincipal.href} class="botao botao--compacto" data-cta="primary">{site.acaoPrincipal.rotulo}</a>
+    </nav>
+
+    <button class="cabecalho__abrir" type="button" aria-expanded="false" aria-controls="menu-celular">
+      <span class="sr-only">Abrir menu</span>
+      <span aria-hidden="true" class="cabecalho__icone"></span>
+    </button>
+  </div>
+
+  <div id="menu-celular" class="menu-celular" hidden>
+    <ul>
+      {
+        itens.map((item) => (
+          <li>
+            <a href={item.href}>{item.rotulo}</a>
+          </li>
+        ))
+      }
+    </ul>
+    <a href={site.acaoPrincipal.href} class="botao botao--largo">{site.acaoPrincipal.rotulo}</a>
+  </div>
+</header>
+
+<style>
+  .cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in oklch, var(--color-fundo) 94%, transparent);
+    border-bottom: 1px solid var(--color-borda);
+  }
+  .cabecalho__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding: 0.625rem var(--lateral);
+    min-height: 4.5rem; /* mude junto com --altura-cabecalho em global.css */
+  }
+  .cabecalho__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 2.75rem;
+    text-decoration: none;
+    color: inherit;
+  }
+  .cabecalho__nome {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-weight: 600;
+    font-size: 0.8125rem;
+    line-height: 1.1;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+  .botao--compacto {
+    min-height: 2.75rem;
+    padding-block: 0.5rem;
+  }
+  .cabecalho__nav {
+    display: none;
+    align-items: center;
+    gap: 2rem;
+  }
+  .cabecalho__nav ul {
+    display: flex;
+    gap: 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .cabecalho__nav a:not(.botao) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    background: linear-gradient(var(--color-marcador), var(--color-marcador)) no-repeat 0 85% / 0 3px;
+    transition: background-size 250ms var(--ease-estado);
+  }
+  .cabecalho__nav a:not(.botao):hover,
+  .cabecalho__nav a:not(.botao):focus-visible {
+    background-size: 100% 3px;
+  }
+  .cabecalho__nav a[aria-current="page"] {
+    background-size: 100% 3px;
+  }
+  .cabecalho__abrir {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: grid;
+    place-items: center;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+  }
+  .cabecalho__icone,
+  .cabecalho__icone::before {
+    display: block;
+    width: 1.5rem;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.3s var(--ease-estado);
+  }
+  .cabecalho__icone::before {
+    content: "";
+    transform: translateY(-7px);
+  }
+  [aria-expanded="true"] .cabecalho__icone {
+    transform: rotate(45deg);
+  }
+  [aria-expanded="true"] .cabecalho__icone::before {
+    transform: rotate(-90deg);
+  }
+  .menu-celular {
+    position: fixed;
+    inset: 4.5rem 0 0;
+    background: var(--color-fundo);
+    padding: 2rem clamp(1.25rem, 4vw, 3rem);
+    overflow-y: auto;
+  }
+  .menu-celular ul {
+    list-style: none;
+    margin: 0 0 2rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .menu-celular a:not(.botao) {
+    display: block;
+    padding: 0.75rem 0;
+    font-family: var(--font-display);
+    font-stretch: 118%;
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+    color: inherit;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-borda);
+  }
+  @media (min-width: 1024px) {
+    .cabecalho__nav {
+      display: flex;
+    }
+    .cabecalho__abrir,
+    .menu-celular {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const botao = document.querySelector<HTMLButtonElement>(".cabecalho__abrir");
+  const menu = document.getElementById("menu-celular");
+  if (botao && menu) {
+    const fechar = (devolverFoco = true) => {
+      botao.setAttribute("aria-expanded", "false");
+      menu.hidden = true;
+      document.body.style.overflow = "";
+      if (devolverFoco) botao.focus();
+    };
+    botao.addEventListener("click", () => {
+      const abrir = botao.getAttribute("aria-expanded") !== "true";
+      if (!abrir) return fechar();
+      botao.setAttribute("aria-expanded", "true");
+      menu.hidden = false;
+      document.body.style.overflow = "hidden";
+      menu.querySelector<HTMLElement>("a")?.focus();
+    });
+    menu.addEventListener("click", (e) => {
+      if ((e.target as HTMLElement).closest("a")) fechar(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) fechar();
+    });
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", () => fechar(false));
+  }
+</script>

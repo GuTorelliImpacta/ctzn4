@@ -1,0 +1,46 @@
+---
+/** Política de privacidade (LGPD). Ajuste se houver formulário ou métricas. */
+import Base from "../layouts/Base.astro";
+import { site } from "../content/site";
+---
+
+<Base title={`Privacidade | ${site.nome}`} description={`Como ${site.nome} trata dados neste site.`} papel="legal">
+  <article class="legal">
+    <h1>Privacidade</h1>
+    <p>Este site não coleta dados pessoais por formulário e não usa cookies de rastreamento.</p>
+    <h2>Telefone e Instagram</h2>
+    <p>
+      O botão "Ligar para o CT" abre o discador do seu aparelho com o número do CT. O link do
+      Instagram leva ao perfil público do CT, que segue as regras do próprio Instagram.
+    </p>
+    <h2>Horários</h2>
+    <p>
+      A próxima turma e o "aberto agora" são calculados no seu navegador a partir do relógio do
+      aparelho. Nada é enviado ou guardado.
+    </p>
+    <h2>Google Maps</h2>
+    <p>
+      O mapa da página é fornecido pelo Google e pode coletar dados conforme a política de
+      privacidade do Google.
+    </p>
+    <h2>Contato</h2>
+    <p>Para qualquer dúvida sobre dados, fale com {site.nome} pelos canais do rodapé.</p>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    max-width: 42rem;
+    margin-inline: auto;
+    padding: 4rem clamp(1.25rem, 4vw, 3rem);
+    display: grid;
+    gap: 1rem;
+  }
+  .legal h1 {
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+  .legal h2 {
+    font-size: 1.5rem;
+    margin-top: 1rem;
+  }
+</style>

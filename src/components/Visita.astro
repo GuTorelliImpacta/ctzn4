@@ -1,0 +1,169 @@
+---
+/**
+ * Visita (tela 2 de um lugar): endereço grande linkado ao mapa, telefone,
+ * funcionamento com "aberto agora" (fuso de São Paulo) e mapa incorporado.
+ */
+import { site } from "../content/site";
+import MapEmbed from "./MapEmbed.astro";
+
+const { rua, bairro, cidade, uf, cep } = site.endereco;
+const busca = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${site.nome}, ${rua}, ${bairro}, ${cidade} - ${uf}`)}`;
+const linhas = [
+  { dias: "Segunda a quinta", horas: "06h30 – 22h" },
+  { dias: "Sexta", horas: "06h30 – 21h" },
+  { dias: "Sábado", horas: "08h – 12h" },
+  { dias: "Domingo", horas: "Fechado" },
+];
+---
+
+<section id="visita" class="visita secao" aria-labelledby="titulo-visita">
+  <div class="conteiner visita__grade">
+    <div class="visita__info">
+      <h2 id="titulo-visita" class="visita__endereco">
+        <a href={busca} target="_blank" rel="noopener">{rua}</a>
+      </h2>
+      <p class="visita__bairro">{bairro}, {cidade} - {uf}, {cep}</p>
+
+      <p class="visita__telefone">
+        <a href={`tel:${site.telefoneLink}`} class="numeros">{site.telefone}</a>
+      </p>
+
+      <h3 class="visita__subtitulo">Funcionamento</h3>
+      <p class="visita__status" data-status></p>
+      <dl class="visita__horas numeros" data-horarios={JSON.stringify(site.horarios)}>
+        {
+          linhas.map((l) => (
+            <div>
+              <dt>{l.dias}</dt>
+              <dd>{l.horas}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="visita__mapa">
+      <MapEmbed titulo={`Mapa: ${site.nome}, ${rua}, ${bairro}`} />
+    </div>
+  </div>
+</section>
+
+<style>
+  .visita__grade {
+    display: grid;
+    gap: 2.5rem;
+  }
+  .visita__endereco {
+    font-size: clamp(2rem, 4.6vw, 4.25rem);
+    font-stretch: 118%;
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+  }
+  .visita__endereco a {
+    color: inherit;
+    text-decoration: none;
+    background: linear-gradient(var(--color-marcador), var(--color-marcador)) no-repeat 0 92% / 0 0.12em;
+    transition: background-size 400ms var(--ease-saida);
+  }
+  .visita__endereco a:hover,
+  .visita__endereco a:focus-visible {
+    background-size: 100% 0.12em;
+  }
+  .visita__bairro {
+    margin-top: 0.75rem;
+    color: var(--color-tinta-suave);
+    font-size: 1.125rem;
+  }
+  .visita__telefone {
+    margin-top: 1.75rem;
+  }
+  .visita__telefone a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 500;
+    color: inherit;
+    text-decoration-color: var(--color-marcador);
+    text-decoration-thickness: 2px;
+  }
+  .visita__subtitulo {
+    margin-top: 2.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-tinta-suave);
+  }
+  .visita__status {
+    min-height: 1.6em; /* reservado: o texto chega pelo script sem deslocar a tabela */
+    margin-top: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+  }
+  .visita__status[data-aberto]::before {
+    content: "";
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    background: var(--color-tinta-suave);
+  }
+  .visita__status[data-aberto="true"]::before {
+    background: var(--color-mod-ginasticos);
+  }
+  .visita__horas {
+    margin-top: 0.75rem;
+    max-width: 26rem;
+  }
+  .visita__horas div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--color-borda);
+  }
+  .visita__horas dd {
+    margin: 0;
+    font-weight: 600;
+  }
+  .visita__horas div.is-hoje dt::after {
+    content: " · hoje";
+    color: var(--color-acao);
+    font-weight: 600;
+  }
+  .visita__mapa :global(.mapa) {
+    border-radius: var(--raio);
+    border: 1px solid var(--color-borda);
+  }
+  @media (min-width: 1024px) {
+    .visita__grade {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      align-items: end;
+    }
+    .visita__mapa :global(.mapa) {
+      aspect-ratio: 4 / 4.2;
+    }
+  }
+</style>
+
+<script>
+  import type { Horario } from "../content/site";
+  import { agoraSP, situacaoFuncionamento } from "../lib/grade";
+
+  const lista = document.querySelector<HTMLElement>("[data-horarios]");
+  const status = document.querySelector<HTMLElement>("[data-status]");
+  if (lista && status) {
+    const horarios = JSON.parse(lista.dataset.horarios ?? "[]") as Horario[];
+    const { dia, minutos } = agoraSP();
+    const s = situacaoFuncionamento(horarios, dia, minutos);
+    status.textContent = s.texto;
+    status.dataset.aberto = String(s.aberto);
+    // linha da tabela que corresponde a hoje
+    const indice = dia === 0 ? 3 : dia === 6 ? 2 : dia === 5 ? 1 : 0;
+    lista.children[indice]?.classList.add("is-hoje");
+  }
+</script>

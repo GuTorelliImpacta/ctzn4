@@ -1,0 +1,78 @@
+---
+/**
+ * Home (lugar, sem fotos → compacta): hero → visita → o dia no CT (assinatura) → modalidades → fechamento.
+ * Plano em telas e copy: docs/spec/ct-zn.md §8 e §12.
+ */
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import Visita from "../components/Visita.astro";
+import DiaNoCt from "../components/DiaNoCt.astro";
+import Modalidades from "../components/Modalidades.astro";
+import { site } from "../content/site";
+import { schemaNegocio } from "../lib/schema";
+---
+
+<Base
+  title="CrossFit e HYROX no Tucuruvi | Centro de Treinamento ZN"
+  description={site.descricao}
+  papel="conversao"
+  jsonLd={[schemaNegocio(Astro.site)]}
+>
+  <Hero />
+  <Visita />
+  <DiaNoCt />
+  <Modalidades />
+
+  <section class="fecho secao" aria-labelledby="titulo-fecho">
+    <div class="conteiner fecho__grade">
+      <h2 id="titulo-fecho">Primeiro treino</h2>
+      <div>
+        <p class="lede">
+          Ligue para combinar o dia e a turma do seu primeiro treino. O telefone é{" "}
+          <a href={`tel:${site.telefoneLink}`} class="numeros">{site.telefone}</a> e atende no horário de funcionamento.
+        </p>
+        <div class="fecho__acoes">
+          <a href={site.acaoPrincipal.href} class="botao" data-cta="primary">{site.acaoPrincipal.rotulo}</a>
+          <a href={`https://www.instagram.com/${site.instagram}/`} class="link-secundario" target="_blank" rel="noopener"
+            >Ver no Instagram</a
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .fecho {
+    border-top: 1px solid var(--color-borda);
+  }
+  .fecho__grade {
+    display: grid;
+    gap: 1.5rem;
+  }
+  .fecho h2 {
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    font-stretch: 122%;
+    letter-spacing: -0.04em;
+  }
+  .fecho .lede a {
+    color: var(--color-tinta);
+    font-weight: 600;
+  }
+  .fecho__acoes {
+    margin-top: 1.75rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+  .fecho__acoes .link-secundario {
+    font-weight: 600;
+  }
+  @media (min-width: 1024px) {
+    .fecho__grade {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+    }
+  }
+</style>

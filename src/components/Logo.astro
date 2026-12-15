@@ -1,0 +1,64 @@
+---
+/**
+ * Logo do CT ZN redesenhado em SVG a partir do flyer (provisório).
+ * [CONFIRMAR] Trocar pelo vetor original assim que o cliente enviar.
+ */
+interface Props {
+  tamanho?: number; // altura em px
+  class?: string;
+  decorativo?: boolean;
+}
+const { tamanho = 48, class: classe, decorativo = false } = Astro.props;
+const id = `logo-${Math.random().toString(36).slice(2, 8)}`;
+---
+
+<svg
+  class:list={["logo", classe]}
+  viewBox="0 0 140 100"
+  height={tamanho}
+  width={Math.round(tamanho * 1.4)}
+  role={decorativo ? undefined : "img"}
+  aria-hidden={decorativo ? "true" : undefined}
+  aria-label={decorativo ? undefined : "Centro de Treinamento ZN"}
+>
+  <defs>
+    <path id={`${id}-topo`} d="M 34 50 A 36 36 0 0 1 106 50"></path>
+    <path id={`${id}-base`} d="M 27 50 A 43 43 0 0 0 113 50"></path>
+  </defs>
+  <circle cx="70" cy="50" r="48" fill="#0c1540"></circle>
+  <circle cx="70" cy="50" r="46.5" fill="none" stroke="#a7281f" stroke-width="1.6"></circle>
+  <g fill="#f4f6fb">
+    <g>
+      <path d="M50 43 C 37 39 22 33 3 25 C 15 37 31 45 50 48 Z"></path>
+      <path d="M50 51 C 38 49 25 46 10 40 C 21 50 34 55 50 56 Z"></path>
+      <path d="M50 59 C 40 58 30 56 19 53 C 28 60 39 63 50 63 Z"></path>
+    </g>
+    <g transform="translate(140 0) scale(-1 1)">
+      <path d="M50 43 C 37 39 22 33 3 25 C 15 37 31 45 50 48 Z"></path>
+      <path d="M50 51 C 38 49 25 46 10 40 C 21 50 34 55 50 56 Z"></path>
+      <path d="M50 59 C 40 58 30 56 19 53 C 28 60 39 63 50 63 Z"></path>
+    </g>
+    <text
+      x="70"
+      y="60.5"
+      text-anchor="middle"
+      font-family="Archivo, Arial, sans-serif"
+      font-weight="800"
+      font-size="28"
+      letter-spacing="-1">ZN</text>
+    <text font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="8.6" letter-spacing="1.2">
+      <textPath href={`#${id}-topo`} startOffset="50%" text-anchor="middle">CENTRO DE</textPath>
+    </text>
+    <text font-family="Archivo, Arial, sans-serif" font-weight="600" font-size="8.6" letter-spacing="1.2">
+      <textPath href={`#${id}-base`} startOffset="50%" text-anchor="middle">TREINAMENTO</textPath>
+    </text>
+  </g>
+</svg>
+
+<style>
+  .logo {
+    display: block;
+    height: auto;
+    flex: none;
+  }
+</style>

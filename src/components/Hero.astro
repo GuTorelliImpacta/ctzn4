@@ -1,0 +1,242 @@
+---
+/**
+ * Hero da Home (base: receita 01, entrada à prova de falha).
+ * H1 por linhas em máscara, marcador vermelho desenhado sob "Tucuruvi",
+ * sublinha e ação sobem com fade. A linha "próxima turma" é calculada no navegador
+ * (fuso de São Paulo); sem JS fica a frase de funcionamento.
+ */
+import { site } from "../content/site";
+import { grade } from "../content/aulas";
+import Logo from "./Logo.astro";
+---
+
+<section class="hero" aria-labelledby="titulo-hero">
+  <div class="hero__quadro conteiner">
+    <div class="hero__texto">
+      <h1 id="titulo-hero" class="hero__titulo">
+        <span class="hero__linha"><span class="hero__linha-texto" style="--i:0">CrossFit e HYROX</span></span>
+        <span class="hero__linha"
+          ><span class="hero__linha-texto" style="--i:1"
+            >no <span class="hero__marcado"
+              >Tucuruvi<svg class="hero__risco" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"
+                ><path d="M4 15 C 60 7, 140 6, 296 11 M 30 19 C 110 14, 200 13, 280 16" pathLength="1"></path></svg
+              ></span
+            ></span
+          ></span
+        >
+      </h1>
+      <p class="hero__sublinha" data-entrar style="--i:2">
+        Turmas com coach de segunda a sábado, a partir das 6h30, na {site.endereco.rua}.
+      </p>
+      <div class="hero__acoes" data-entrar style="--i:3">
+        <a href={site.acaoPrincipal.href} class="botao" data-cta="primary">{site.acaoPrincipal.rotulo}</a>
+      </div>
+    </div>
+
+    <div class="hero__lado" data-entrar style="--i:4">
+      <Logo tamanho={220} class="hero__logo" decorativo />
+      <div class="hero__agora" data-proxima data-grade={JSON.stringify(grade)}>
+        <p class="hero__agora-rotulo" data-proxima-dia>Funcionamento</p>
+        <p class="hero__agora-texto numeros" data-proxima-texto>
+          Segunda a sexta das 6h30 às 22h, sábado até o meio-dia.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - var(--altura-cabecalho));
+    display: grid;
+    align-items: end;
+    padding-block: clamp(2.5rem, 6vw, 5rem);
+    /* quadrícula da lousa */
+    background-color: var(--color-fundo);
+    background-image:
+      linear-gradient(var(--color-quadricula) 1px, transparent 1px),
+      linear-gradient(90deg, var(--color-quadricula) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+    background-position: -1px -1px;
+  }
+  .hero__quadro {
+    width: 100%;
+    display: grid;
+    gap: 2.5rem;
+    align-items: end;
+  }
+  .hero__titulo {
+    font-size: var(--text-display);
+    line-height: var(--text-display--line-height);
+    letter-spacing: var(--text-display--letter-spacing);
+    font-stretch: 122%;
+  }
+  .hero__linha {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.12em;
+  }
+  .hero__linha-texto {
+    display: inline-block;
+  }
+  .hero__marcado {
+    position: relative;
+    display: inline-block;
+    color: var(--color-acao);
+  }
+  .hero__risco {
+    position: absolute;
+    left: -2%;
+    bottom: -0.12em;
+    width: 104%;
+    height: 0.22em;
+    overflow: visible;
+  }
+  .hero__risco path {
+    fill: none;
+    stroke: var(--color-marcador);
+    stroke-width: 5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .hero__sublinha {
+    margin-top: 1.5rem;
+    max-width: 34rem;
+    font-size: clamp(1.0625rem, 1.2vw, 1.25rem);
+    color: var(--color-tinta-suave);
+  }
+  .hero__acoes {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .hero__lado {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+  }
+  .hero__lado :global(.hero__logo) {
+    display: none;
+  }
+  .hero__agora {
+    min-height: 5.25rem; /* reserva a altura: o texto troca no navegador sem deslocar a página */
+    padding: 0.875rem 1.125rem;
+    border: 1px solid var(--color-borda);
+    border-left: 4px solid var(--color-acao);
+    border-radius: var(--raio);
+    background: var(--color-fundo);
+    max-width: 24rem;
+  }
+  .hero__agora-rotulo {
+    font-family: var(--font-display);
+    font-stretch: 112%;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-tinta-suave);
+  }
+  .hero__agora-texto {
+    margin-top: 0.25rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (min-width: 1024px) {
+    .hero__quadro {
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    }
+    .hero__lado {
+      justify-items: end;
+    }
+    .hero__lado :global(.hero__logo) {
+      display: block;
+      width: clamp(14rem, 22vw, 20rem);
+      height: auto;
+      margin-bottom: 1rem;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .hero {
+      align-items: center;
+    }
+    .hero__titulo {
+      font-stretch: 112%;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .hero:not(.is-in) .hero__linha-texto {
+      transform: translateY(110%);
+      animation: hero-falha-segura 0s 1.6s forwards;
+    }
+    :global(.js) .hero:not(.is-in) [data-entrar] {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: hero-falha-segura 0s 1.6s forwards;
+    }
+    :global(.js) .hero:not(.is-in) .hero__risco path {
+      stroke-dashoffset: 1;
+      animation: hero-falha-segura 0s 1.6s forwards;
+    }
+    .hero.is-in .hero__linha-texto {
+      transition: transform 700ms var(--ease-saida) calc(var(--i) * 80ms);
+    }
+    .hero.is-in [data-entrar] {
+      transition:
+        opacity 520ms var(--ease-saida) calc(var(--i) * 60ms + 200ms),
+        transform 520ms var(--ease-saida) calc(var(--i) * 60ms + 200ms);
+    }
+    .hero.is-in .hero__risco path {
+      transition: stroke-dashoffset 700ms var(--ease-saida) 450ms;
+    }
+  }
+
+  @keyframes hero-falha-segura {
+    to {
+      opacity: 1;
+      transform: none;
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
+<script>
+  import type { DiaGrade } from "../content/aulas";
+  import { nomeModalidade } from "../content/aulas";
+  import { agoraSP, horaCurta, proximaAula, proximoDiaComAula } from "../lib/grade";
+
+  const hero = document.querySelector<HTMLElement>(".hero");
+  const entrar = () => hero?.classList.add("is-in");
+  requestAnimationFrame(() => requestAnimationFrame(entrar));
+  setTimeout(entrar, 1500);
+
+  const caixa = document.querySelector<HTMLElement>("[data-proxima]");
+  if (caixa) {
+    const grade = JSON.parse(caixa.dataset.grade ?? "[]") as DiaGrade[];
+    const { dia, minutos } = agoraSP();
+    const rotulo = caixa.querySelector("[data-proxima-dia]");
+    const texto = caixa.querySelector("[data-proxima-texto]");
+    const nomes = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
+    const proxima = proximaAula(grade, dia, minutos);
+    if (rotulo && texto) {
+      if (proxima) {
+        rotulo.textContent = `Hoje, ${nomes[dia]?.toLowerCase()}`;
+        texto.textContent = `Próxima turma: ${horaCurta(proxima.hora)}, ${nomeModalidade(proxima.modalidade)}`;
+      } else {
+        const seguinte = proximoDiaComAula(grade, dia);
+        const primeira = seguinte?.aulas[0];
+        if (seguinte && primeira) {
+          const amanha = seguinte.dia === (dia + 1) % 7;
+          rotulo.textContent = dia === 0 ? "Hoje, domingo" : `Hoje, ${nomes[dia]?.toLowerCase()}`;
+          texto.textContent = `Sem mais turmas hoje. ${amanha ? "Amanhã" : `${seguinte.nome}`} a primeira é às ${horaCurta(primeira.hora)}.`;
+        }
+      }
+    }
+  }
+</script>
